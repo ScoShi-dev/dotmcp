@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DotMCP — Set Up Your AI Plugins Once. Sync Them Everywhere.</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-subtle: #EFECE5;
+      --ink: #141413;
+      --ink-secondary: #524F49;
+      --ink-muted: #7F7B73;
+      --border: #DDD9CE;
+      --border-strong: #C5C0B3;
+      --code-bg: #161614;
+      --code-ink: #F2EFE9;
+      --code-muted: #9A958C;
+      --code-border: #2B2A26;
+      --accent: #D94F1E;
+      --accent-hover: #BF4216;
+      --ok: #15803D;
+      --ok-soft: #E8F5EC;
+      --warn: #B45309;
+      --warn-soft: #FDF3E3;
+      --danger: #B91C1C;
+      --danger-soft: #FDECEC;
+      --radius-sm: 7px;
+      --radius-md: 11px;
+      --radius-lg: 16px;
+      --shadow-sheet: 0 1px 2px rgba(20, 20, 19, 0.04), 0 14px 34px -16px rgba(20, 20, 19, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      background-image: radial-gradient(rgba(20, 20, 19, 0.028) 0.6px, transparent 0.6px);
+      background-size: 5px 5px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif;
+      font-size: 15.5px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      letter-spacing: -0.038em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .mono, code {
+      font-family: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    code { font-size: 0.88em; background: var(--surface-subtle); padding: 2px 6px; border-radius: 4px; color: var(--ink); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: 100%; max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    .site-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(246, 244, 239, 0.93); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.04em; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px; background: var(--ink); color: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-family: ui-monospace, monospace; font-size: 12.5px; font-weight: 700; position: relative;
+    }
+    .brand-mark::after {
+      content: ''; position: absolute; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--accent); top: -2px; right: -2px; border: 1.5px solid var(--bg);
+    }
+    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; font-weight: 500; color: var(--ink-secondary); }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600;
+      cursor: pointer; border: 1px solid transparent; transition: all 140ms ease; white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-dark { background: var(--ink); color: #FFFFFF; }
+    .btn-dark:hover { background: #2B2B28; }
+    .btn-outline { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-outline:hover { border-color: var(--ink); background: var(--surface-subtle); }
+    .btn-ghost { background: transparent; color: var(--ink-secondary); padding: 6px 10px; }
+    .btn-ghost:hover { color: var(--ink); background: var(--surface-subtle); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; }
+
+    /* Hero */
+    .hero { padding: 56px 0 42px; }
+    .hero-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 40px; align-items: center; }
+    .eyebrow {
+      font-family: ui-monospace, monospace; font-size: 11.5px; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--accent); font-weight: 700; margin-bottom: 12px; display: block;
+    }
+    .hero h1 { font-size: clamp(34px, 4.6vw, 52px); font-weight: 800; max-width: 15ch; }
+    .hero-lead { margin: 16px 0 26px; font-size: 16.5px; color: var(--ink-secondary); max-width: 50ch; line-height: 1.6; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .hero-subnote { margin-top: 14px; font-size: 13px; color: var(--ink-muted); }
+
+    /* Hero Visual Diagram */
+    .sync-diagram {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sheet);
+      display: flex; flex-direction: column; gap: 15px;
+    }
+    .diagram-label {
+      font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase;
+      letter-spacing: 0.07em; color: var(--ink-muted); display: flex; justify-content: space-between;
+    }
+    .source-hub {
+      background: var(--code-bg); color: var(--code-ink); border-radius: var(--radius-md);
+      padding: 15px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .source-hub-top { display: flex; align-items: center; justify-content: space-between; font-family: ui-monospace, monospace; font-size: 12px; }
+    .hub-badge { background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; }
+    .plugin-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .plugin-tag { font-family: ui-monospace, monospace; font-size: 11.5px; padding: 4px 8px; border-radius: 5px; background: #252522; color: #E7E3DA; border: 1px solid #35342F; }
+    .sync-connector {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-family: ui-monospace, monospace; font-size: 11px; color: var(--accent); font-weight: 700;
+    }
+    .sync-connector::before, .sync-connector::after { content: ''; height: 1px; flex: 1; background: var(--border-strong); }
+    .app-targets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .app-chip {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600;
+    }
+    .app-chip .sub { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 500; color: var(--ok); }
+    .app-chip.wide { grid-column: span 2; }
+
+    /* Sections */
+    .section { padding: 54px 0; border-top: 1px solid var(--border); }
+    .section-header { max-width: 650px; margin-bottom: 28px; }
+    .section-header h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; margin-bottom: 9px; }
+    .section-header p { margin: 0; color: var(--ink-secondary); font-size: 15.5px; }
+
+    /* Before/After Clarity Cards */
+    .clarity-grid, .steps-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .clarity-card, .step-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 22px; display: flex; flex-direction: column; gap: 11px;
+    }
+    .before-tag { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--danger); font-weight: 700; }
+    .after-line { margin-top: auto; padding-top: 11px; border-top: 1px solid var(--border); font-size: 13.5px; font-weight: 600; color: var(--ok); }
+    .clarity-card h3, .step-card h3 { font-size: 18.5px; }
+    .clarity-card p, .step-card p { margin: 0; font-size: 14px; color: var(--ink-secondary); }
+    .step-num { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--accent); font-weight: 700; }
+    .step-cmd { margin-top: auto; background: var(--code-bg); color: var(--code-ink); padding: 9px 12px; border-radius: var(--radius-sm); font-family: ui-monospace, monospace; font-size: 12px; }
+
+    /* Guided Studio */
+    .studio-guide { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .guide-step { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 11px 13px; font-size: 13px; color: var(--ink-secondary); }
+    .guide-step strong { color: var(--ink); font-family: ui-monospace, monospace; font-size: 11.5px; margin-right: 6px; }
+
+    .workbench { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet); overflow: hidden; }
+    .workbench-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 18px; background: var(--surface-subtle); border-bottom: 1px solid var(--border); }
+    .preset-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .preset-label { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--ink-muted); }
+    .chip { padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink-secondary); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+    .chip:hover { border-color: var(--ink); color: var(--ink); }
+    .chip.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+    .studio-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .doctor-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border-bottom: 1px solid var(--border); }
+    .doctor-cell { background: var(--surface); padding: 13px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .doctor-meta { display: flex; flex-direction: column; gap: 2px; }
+    .doctor-label { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; color: var(--ink-muted); }
+    .doctor-value { font-family: ui-monospace, monospace; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+    .status-tag { font-family: ui-monospace, monospace; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 4px; }
+    .status-ok { background: var(--ok-soft); color: var(--ok); }
+    .status-warn { background: var(--warn-soft); color: var(--warn); }
+    .status-danger { background: var(--danger-soft); color: var(--danger); }
+
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; min-height: 390px; }
+    .pane { display: flex; flex-direction: column; min-width: 0; }
+    .pane-left { border-right: 1px solid var(--border); }
+    .pane-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 15px; border-bottom: 1px solid var(--border); background: #FAF9F6; min-height: 44px; }
+    .pane-title { font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 700; color: var(--ink); }
+    .detected-format { font-family: ui-monospace, monospace; font-size: 11px; color: var(--ink-muted); }
+    .target-tabs { display: flex; align-items: center; gap: 4px; overflow-x: auto; }
+    .tab-btn { padding: 5px 9px; border-radius: 5px; border: 1px solid transparent; background: transparent; color: var(--ink-secondary); font-family: ui-monospace, monospace; font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .tab-btn:hover { color: var(--ink); background: var(--surface-subtle); }
+    .tab-btn.active { background: var(--accent); color: #FFFFFF; }
+    .code-area { flex: 1; width: 100%; min-height: 330px; padding: 15px 16px; background: var(--code-bg); color: var(--code-ink); border: none; outline: none; resize: vertical; font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.58; }
+    .code-output { flex: 1; margin: 0; padding: 15px 16px; background: var(--code-bg); color: var(--code-ink); font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.58; overflow: auto; max-height: 400px; white-space: pre; }
+    .pane-footer { padding: 9px 15px; border-top: 1px solid var(--border); background: #FAF9F6; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .file-path-hint { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ink-muted); }
+
+    .inspector-drawer { border-top: 1px solid var(--border); padding: 16px 18px; background: #FAF9F6; display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 20px; }
+    .drawer-heading { font-family: ui-monospace, monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); margin-bottom: 9px; display: flex; align-items: center; justify-content: space-between; }
+    .server-pills { display: flex; flex-wrap: wrap; gap: 7px; }
+    .server-toggle { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border-strong); background: var(--surface); font-family: ui-monospace, monospace; font-size: 12px; cursor: pointer; }
+    .server-toggle.disabled { opacity: 0.45; text-decoration: line-through; background: var(--surface-subtle); }
+    .server-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); }
+    .server-toggle.disabled .server-dot { background: var(--ink-muted); }
+    .server-tok { color: var(--ink-muted); font-size: 11px; }
+    .leak-alert { background: var(--danger-soft); border: 1px solid rgba(185, 28, 28, 0.25); border-radius: var(--radius-sm); padding: 11px 13px; display: flex; flex-direction: column; gap: 7px; }
+    .leak-clean { background: var(--ok-soft); border: 1px solid rgba(21, 128, 61, 0.22); border-radius: var(--radius-sm); padding: 11px 13px; font-size: 12.5px; color: var(--ok); }
+    .leak-title { font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700; color: var(--danger); }
+    .leak-list { margin: 0; padding-left: 16px; font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--ink); }
+
+    /* Free vs Pro Table */
+    .compare-box { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); overflow-x: auto; margin-bottom: 28px; }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+    .compare-table th, .compare-table td { padding: 13px 18px; text-align: left; border-bottom: 1px solid var(--border); }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table thead th { background: var(--surface-subtle); font-family: ui-monospace, monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .compare-table .col-pro { background: rgba(217, 79, 30, 0.05); font-weight: 600; }
+    .check-yes { color: var(--ok); font-weight: 700; }
+    .check-no { color: var(--ink-muted); }
+
+    /* Pricing (Pro-First!) */
+    .pricing-grid { display: grid; grid-template-columns: 1.08fr 0.96fr 0.96fr; gap: 18px; align-items: stretch; }
+    .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; display: flex; flex-direction: column; gap: 15px; scroll-margin-top: 84px; }
+    .price-card.featured { border: 2px solid var(--ink); box-shadow: var(--shadow-sheet); }
+    .price-header-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .price-tier { font-family: ui-monospace, monospace; font-size: 12px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--ink-muted); font-weight: 700; }
+    .price-card.featured .price-tier { color: var(--accent); }
+    .popular-tag { font-family: ui-monospace, monospace; font-size: 10.5px; font-weight: 700; text-transform: uppercase; background: var(--accent); color: #FFF; padding: 3px 8px; border-radius: 4px; }
+    .price-amount { display: flex; align-items: baseline; gap: 8px; }
+    .price-num { font-size: 40px; font-weight: 800; letter-spacing: -0.04em; }
+    .price-cadence { font-family: ui-monospace, monospace; font-size: 12px; color: var(--ink-muted); }
+    .price-desc { margin: 0; font-size: 13.5px; color: var(--ink-secondary); }
+    .feature-list { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 9px; font-size: 13px; flex: 1; }
+    .feature-list li { position: relative; padding-left: 20px; display: block; }
+    .feature-list li::before { content: '✓'; position: absolute; left: 0; top: 0; font-family: ui-monospace, monospace; color: var(--accent); font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(20, 20, 19, 0.56); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal { background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); max-width: 560px; width: 100%; padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 14px; max-height: 92vh; overflow-y: auto; }
+    .modal-top { display: flex; align-items: center; justify-content: space-between; }
+    .share-field { display: flex; gap: 8px; }
+    .share-input { flex: 1; min-width: 0; padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-family: ui-monospace, monospace; font-size: 12px; background: var(--bg); color: var(--ink); }
+    .receipt-preview { width: 100%; border-radius: var(--radius-md); border: 1px solid var(--border); display: block; }
+
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #FFFFFF; padding: 9px 14px; border-radius: var(--radius-sm); font-family: ui-monospace, monospace; font-size: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 180ms ease; z-index: 120; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .hero-grid, .clarity-grid, .studio-guide, .editor-grid, .inspector-drawer, .steps-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .pane-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .doctor-strip { grid-template-columns: repeat(2, 1fr); }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 520px) {
+      .container { padding: 0 14px; }
+      .doctor-strip { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a href="#top" class="brand"><span class="brand-mark">.m</span><span>DotMCP</span></a>
+      <nav class="nav-links">
+        <a href="#why">What It Solves</a>
+        <a href="#studio">Free Converter</a>
+        <a href="#how">How It Works</a>
+        <a href="#compare">Free vs. Pro</a>
+      </nav>
+      <a href="#studio" class="btn btn-primary btn-sm">Try Free Tool</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Crystal-clear explanation first, ZERO premature Pro push -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">For people using Claude, Cursor, Codex &amp; Windsurf</span>
+          <h1>Set up your AI plugins once. Sync them everywhere.</h1>
+          <p class="hero-lead">
+            Every AI coding app stores its plugins (MCPs) and custom instructions in a different hidden file format. DotMCP keeps them in <strong>one clean place</strong>—so you never configure the same tools 5 times, never accidentally leak API keys, and stop wasting money on unused plugins slowing down your AI.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#studio" class="btn btn-primary">Try the Free Converter ↓</a>
+            <a href="#why" class="btn btn-outline">See What It Solves</a>
+          </div>
+          <p class="hero-subnote">100% free core tool · Runs locally on your computer · No account required</p>
+        </div>
+
+        <div class="sync-diagram">
+          <div class="diagram-label"><span>Your 1 Clean Setup</span><span>Auto-Synced</span></div>
+          <div class="source-hub">
+            <div class="source-hub-top"><span>dotmcp.json + skills/</span><span class="hub-badge">KEYS HIDDEN</span></div>
+            <div class="plugin-tags">
+              <span class="plugin-tag">GitHub</span>
+              <span class="plugin-tag">Stripe</span>
+              <span class="plugin-tag">Supabase</span>
+              <span class="plugin-tag">Browser QA</span>
+              <span class="plugin-tag">+ Custom Skills</span>
+            </div>
+          </div>
+          <div class="sync-connector">1-CLICK SYNC TO EVERY AI APP</div>
+          <div class="app-targets">
+            <div class="app-chip"><span>Claude Code</span><span class="sub">Synced</span></div>
+            <div class="app-chip"><span>Cursor</span><span class="sub">Synced</span></div>
+            <div class="app-chip"><span>OpenAI Codex</span><span class="sub">TOML Synced</span></div>
+            <div class="app-chip"><span>Windsurf</span><span class="sub">Synced</span></div>
+            <div class="app-chip wide"><span>VS Code / GitHub Copilot</span><span class="sub">Synced Automatically</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- What It Solves -->
+    <section id="why" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Why This Exists</span>
+          <h2>Three daily headaches solved in 10 seconds.</h2>
+          <p>AI plugins (called MCPs) connect your AI to GitHub, Notion, Stripe, databases, and browsers—but managing them across apps is messy.</p>
+        </div>
+        <div class="clarity-grid">
+          <article class="clarity-card">
+            <span class="before-tag">Before: Copy-Paste Setup Hell</span>
+            <h3>5 apps, 5 broken config files</h3>
+            <p>Claude wants one JSON format, Cursor puts it in another folder, and OpenAI Codex requires TOML syntax. Add one plugin and you're editing 5 files by hand.</p>
+            <div class="after-line">With DotMCP: Edit once, sync all 5 apps in 1 second.</div>
+          </article>
+          <article class="clarity-card">
+            <span class="before-tag">Before: Hidden AI Cost &amp; Lag</span>
+            <h3>Unused plugins burn tokens silently</h3>
+            <p>Every active plugin dumps thousands of words of tool instructions into every single prompt—making your AI slower and inflating your usage bill.</p>
+            <div class="after-line">With DotMCP: Toggle plugins off when not needed (-42% bloat).</div>
+          </article>
+          <article class="clarity-card">
+            <span class="before-tag">Before: Accidental Key Leaks</span>
+            <h3>Raw API passwords stuck in files</h3>
+            <p>Sharing your AI setup with a teammate or pushing a project to GitHub often leaks live Stripe, GitHub, or OpenAI keys sitting in plain text.</p>
+            <div class="after-line">With DotMCP: Auto-replaces raw keys with safe placeholders.</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Guided Free Converter -->
+    <section id="studio" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Try It Live — Free Forever</span>
+          <h2>Test the converter, security check &amp; token calculator right now.</h2>
+          <p>Nothing leaves your browser. Pick a sample below to see it hide secret keys, calculate token waste, and translate for every AI app.</p>
+        </div>
+        <div class="studio-guide">
+          <div class="guide-step"><strong>STEP 1</strong>Pick a sample stack below—or paste any Claude, Cursor, or Codex config on the left.</div>
+          <div class="guide-step"><strong>STEP 2</strong>Click <em>Hide Secret Keys</em> or click any plugin pill at the bottom to mute it and cut token waste.</div>
+          <div class="guide-step"><strong>STEP 3</strong>Switch tabs on the right to copy for any AI app—or click <em>Share My AI Setup</em> for a 1-click link.</div>
+        </div>
+
+        <div class="workbench">
+          <div class="workbench-bar">
+            <div class="preset-group">
+              <span class="preset-label">Try Sample:</span>
+              <button type="button" class="chip active" data-preset="saas">SaaS Builder</button>
+              <button type="button" class="chip" data-preset="agency">Agency Ops</button>
+              <button type="button" class="chip" data-preset="design">Design &amp; QA</button>
+              <button type="button" class="chip" data-preset="codexSample">Codex TOML</button>
+            </div>
+            <div class="studio-actions">
+              <button type="button" class="btn btn-outline btn-sm" id="topScrubBtn">Hide Secret Keys</button>
+              <button type="button" class="btn btn-dark btn-sm" id="openShareBtn">Share My AI Setup</button>
+            </div>
+          </div>
+
+          <div class="doctor-strip">
+            <div class="doctor-cell"><div class="doctor-meta"><span class="doctor-label">Active Plugins</span><span class="doctor-value tabular" id="metricServers">5 / 5</span></div><span class="status-tag status-ok">READY</span></div>
+            <div class="doctor-cell"><div class="doctor-meta"><span class="doctor-label">AI Token Overhead</span><span class="doctor-value tabular" id="metricTokens">~18,180 tok</span></div><span class="status-tag status-warn" id="metricTokenTag">HIGH BLOAT</span></div>
+            <div class="doctor-cell"><div class="doctor-meta"><span class="doctor-label">Password Safety</span><span class="doctor-value tabular" id="metricSecrets">2 found</span></div><span class="status-tag status-danger" id="metricSecretTag">LEAK RISK</span></div>
+            <div class="doctor-cell"><div class="doctor-meta"><span class="doctor-label">Tokens Saved</span><span class="doctor-value tabular" id="metricSavings">$0 / turn saved</span></div><span class="status-tag status-ok">PRIVATE</span></div>
+          </div>
+
+          <div class="editor-grid">
+            <div class="pane pane-left">
+              <div class="pane-header"><span class="pane-title">1. YOUR CONFIG (Paste JSON or Codex TOML)</span><span class="detected-format" id="detectedFormat">Detected: JSON</span></div>
+              <textarea id="inputConfig" class="code-area" spellcheck="false"></textarea>
+              <div class="pane-footer"><span class="file-path-hint">Runs 100% inside your browser. Zero servers see your keys.</span></div>
+            </div>
+            <div class="pane">
+              <div class="pane-header">
+                <div class="target-tabs">
+                  <button type="button" class="tab-btn active" data-target="codex">Codex TOML</button>
+                  <button type="button" class="tab-btn" data-target="claude">Claude</button>
+                  <button type="button" class="tab-btn" data-target="cursor">Cursor</button>
+                  <button type="button" class="tab-btn" data-target="windsurf">Windsurf</button>
+                  <button type="button" class="tab-btn" data-target="vscode">VS Code</button>
+                  <button type="button" class="tab-btn" data-target="dotmcp">dotmcp.json</button>
+                </div>
+              </div>
+              <pre id="outputConfig" class="code-output"></pre>
+              <div class="pane-footer">
+                <span class="file-path-hint" id="targetPathHint">.codex/config.toml</span>
+                <div style="display:flex;gap:8px;">
+                  <button type="button" class="btn btn-outline btn-sm" id="downloadOutputBtn">Download File</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="copyOutputBtn">Copy Output</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="inspector-drawer">
+            <div><div class="drawer-heading"><span>Click Any Plugin Below to Turn It Off &amp; Save Tokens</span><span>Live savings</span></div><div class="server-pills" id="serverPills"></div></div>
+            <div><div class="drawer-heading"><span>Password &amp; API Key Check</span><span>1-click fix</span></div><div id="leakBox"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- How CLI Works -->
+    <section id="how" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Want Automatic Sync on Your Computer?</span>
+          <h2>Run one command. Forget manual config files forever.</h2>
+          <p>The free DotMCP CLI reads your existing AI apps, cleans up your keys, and keeps every tool updated automatically.</p>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card"><span class="step-num">STEP 1 — IMPORT</span><h3>Pull in what you already use</h3><p>Finds your existing Claude, Cursor, Codex, and Windsurf plugins automatically and hides exposed API keys.</p><div class="step-cmd">$ npx dotmcp init</div></article>
+          <article class="step-card"><span class="step-num">STEP 2 — CHECK</span><h3>Spot waste &amp; leaks</h3><p>Shows which plugins are slowing down your AI, flags missing tools, and replaces raw keys safely.</p><div class="step-cmd">$ npx dotmcp doctor --fix</div></article>
+          <article class="step-card"><span class="step-num">STEP 3 — SYNC</span><h3>Update all 5 AI apps at once</h3><p>Writes clean, backed-up configs to every AI tool—or creates a 1-click link for teammates.</p><div class="step-cmd">$ npx dotmcp sync</div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Free vs Pro Comparison Table + Pro-First Pricing -->
+    <section id="compare" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">Simple, Honest Pricing</span>
+          <h2>Free for solo setup. Pay once for Pro power features.</h2>
+          <p>No monthly subscription. Use the converter and single-workspace sync free forever—upgrade once if you juggle multiple projects, multiple computers, or a team.</p>
+        </div>
+
+        <div class="compare-box">
+          <table class="compare-table">
+            <thead>
+              <tr><th>Feature</th><th>Free ($0 Forever)</th><th class="col-pro">Pro ($39 Once)</th><th>Studio ($129 Once)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Web converter, key scrubber &amp; token calculator</td><td class="check-yes">Included</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td>Sync 1 workspace across all 5 AI apps</td><td class="check-yes">Included</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td>1-click shareable AI setup links &amp; PNG receipt cards</td><td class="check-yes">Included</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td><strong>Switchable Profiles</strong> (Personal vs. Work vs. Client A)</td><td class="check-no">—</td><td class="col-pro check-yes">Unlimited Profiles</td><td class="check-yes">Unlimited + Shared</td></tr>
+              <tr><td><strong>Encrypted Multi-Computer Sync</strong> (MacBook + Desktop)</td><td class="check-no">—</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td><strong>Auto-Sync Custom AI Instructions</strong> (<code>SKILL.md</code>)</td><td class="check-no">—</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td><strong>Git Pre-Commit Key Blocker</strong></td><td class="check-no">—</td><td class="col-pro check-yes">Included</td><td class="check-yes">Included</td></tr>
+              <tr><td>Team seats &amp; 1-command onboarding</td><td class="check-no">1 person</td><td class="col-pro">1 person (all devices)</td><td class="check-yes">Up to 15 seats</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="pricing" class="pricing-grid">
+          <article id="pro-plan" class="price-card featured">
+            <div class="price-header-row"><span class="price-tier">Pro Indie</span><span class="popular-tag">Best Value</span></div>
+            <div class="price-amount"><span class="price-num tabular">$39</span><span class="price-cadence">one-time · no subscription</span></div>
+            <p class="price-desc">For builders switching between projects, clients, or multiple computers.</p>
+            <ul class="feature-list">
+              <li><strong>Named Profiles</strong> — swap Work, Personal &amp; Client plugins in 1 command</li>
+              <li><strong>Encrypted Sync</strong> — keep Mac, Windows &amp; Linux identical via private Git</li>
+              <li><strong>Auto-Sync Skills</strong> — mirror custom <code>SKILL.md</code> instructions everywhere</li>
+              <li><strong>Leak Blocker</strong> — stops raw API keys from reaching GitHub</li>
+              <li>Lifetime updates &amp; instant automated license key</li>
+            </ul>
+            <button type="button" class="btn btn-primary" onclick="showToast('Wired to Polar.sh / LemonSqueezy checkout URL in web/engine.js')">Get Pro Lifetime — $39</button>
+          </article>
+
+          <article id="studio-plan" class="price-card">
+            <div class="price-header-row"><span class="price-tier">Studio / Team</span></div>
+            <div class="price-amount"><span class="price-num tabular">$129</span><span class="price-cadence">one-time · 15 seats</span></div>
+            <p class="price-desc">Give your whole agency or dev team the exact same AI plugins &amp; guardrails.</p>
+            <ul class="feature-list">
+              <li>Everything in Pro for up to <strong>15 teammates</strong></li>
+              <li>1-command teammate onboarding (<code>npx dotmcp pull</code>)</li>
+              <li>Shared client AI stack templates &amp; drift warnings</li>
+              <li>Single tax-compliant business invoice</li>
+            </ul>
+            <button type="button" class="btn btn-dark" onclick="showToast('Wired to Polar.sh / LemonSqueezy checkout URL in web/engine.js')">Get Studio Pack — $129</button>
+          </article>
+
+          <article id="free-plan" class="price-card">
+            <div class="price-header-row"><span class="price-tier">Free Core</span></div>
+            <div class="price-amount"><span class="price-num tabular">$0</span><span class="price-cadence">free forever</span></div>
+            <p class="price-desc">Start right now with zero signup—great for syncing one workspace.</p>
+            <ul class="feature-list">
+              <li>Live web converter (JSON ↔ Codex TOML)</li>
+              <li>Password leak checker &amp; token bloat calculator</li>
+              <li>Free CLI sync for 1 workspace across all 5 AI apps</li>
+              <li>1-click shareable stack links &amp; PNG receipt cards</li>
+            </ul>
+            <button type="button" class="btn btn-outline" data-copy-text="npx dotmcp init && npx dotmcp sync">Copy Free CLI Command</button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-top">
+        <div><span class="eyebrow" style="margin-bottom:3px;">Safe 1-Click Share Link</span><h3 style="font-size:19px;">Share Your Clean AI Setup</h3></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeShareBtn">✕</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--ink-secondary);">Your secret API keys are automatically stripped out. Send this link to a friend or teammate so they can copy your exact AI plugins in 1 click.</p>
+      <div><div class="drawer-heading" style="margin-bottom:5px;"><span>1-Click Shareable Link</span></div><div class="share-field"><input type="text" id="shareUrlInput" class="share-input" readonly /><button type="button" class="btn btn-primary btn-sm" id="copyShareUrlBtn">Copy Link</button></div></div>
+      <div><div class="drawer-heading" style="margin-bottom:5px;"><span>Teammate 1-Command Install</span></div><div class="share-field"><input type="text" id="shareCmdInput" class="share-input" readonly /><button type="button" class="btn btn-outline btn-sm" id="copyShareCmdBtn">Copy Command</button></div></div>
+      <div><div class="drawer-heading" style="margin-bottom:5px;"><span>Shareable Receipt Card (X / Reddit / GitHub)</span><button type="button" class="btn btn-dark btn-sm" id="downloadReceiptBtn">Download PNG</button></div><canvas id="receiptCanvas" class="receipt-preview"></canvas></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const SECRET_PATTERNS = [
+      { name: 'OpenAI / Anthropic Key', regex: /\bsk-(?:proj-|ant-|live-|test-)?[A-Za-z0-9_-]{16,}\b/g },
+      { name: 'GitHub Token', regex: /\b(?:ghp|gho|ghu|ghs|ghr|github_pat)_[A-Za-z0-9_]{16,}\b/g },
+      { name: 'Slack Token', regex: /\bxox[baprs]-[A-Za-z0-9-]{12,}\b/g },
+      { name: 'Google API Key', regex: /\bAIza[0-9A-Za-z_-]{28,}\b/g },
+      { name: 'Stripe Key', regex: /\b(?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,}\b/g },
+      { name: 'JWT / Supabase Key', regex: /\beyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}\b/g },
+      { name: 'AWS Access Key', regex: /\bAKIA[0-9A-Z]{16}\b/g },
+      { name: 'API Secret Token', regex: /\b(?:lin_api|re|fc|tvly|pplx|hf|npm)_[A-Za-z0-9_-]{16,}\b/g }
+    ];
+    const SERVER_PROFILES = {
+      github: { tools: 26, tokens: 4800 }, playwright: { tools: 22, tokens: 4200 },
+      puppeteer: { tools: 12, tokens: 2300 }, postgres: { tools: 8, tokens: 1650 },
+      supabase: { tools: 20, tokens: 3900 }, stripe: { tools: 24, tokens: 4600 },
+      linear: { tools: 16, tokens: 3100 }, notion: { tools: 19, tokens: 3700 },
+      slack: { tools: 14, tokens: 2700 }, filesystem: { tools: 11, tokens: 2100 },
+      memory: { tools: 9, tokens: 1750 }, fetch: { tools: 4, tokens: 850 },
+      brave: { tools: 5, tokens: 1050 }, exa: { tools: 6, tokens: 1250 },
+      figma: { tools: 14, tokens: 2800 }, sentry: { tools: 15, tokens: 2950 },
+      context7: { tools: 3, tokens: 680 }, cloudflare: { tools: 28, tokens: 5300 }, vercel: { tools: 18, tokens: 3400 }
+    };
+    const TARGET_PATHS = {
+      claude: '.mcp.json  (or ~/.claude.json)', cursor: '.cursor/mcp.json',
+      codex: '.codex/config.toml', windsurf: '~/.codeium/windsurf/mcp_config.json',
+      vscode: '.vscode/mcp.json', dotmcp: 'dotmcp.json  (1 Master File)'
+    };
+    const PRESETS = {
+      saas: {
+        name: 'SaaS Builder Stack',
+        config: {
+          mcpServers: {
+            context7: { command: 'npx', args: ['-y', '@upstash/context7-mcp'] },
+            github: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-github'], env: { GITHUB_PERSONAL_ACCESS_TOKEN: 'ghp_demoLeakedToken9876543210abc' } },
+            supabase: { command: 'npx', args: ['-y', '@supabase/mcp-server-supabase@latest'], env: { SUPABASE_ACCESS_TOKEN: '${SUPABASE_ACCESS_TOKEN}' } },
+            stripe: { command: 'npx', args: ['-y', '@stripe/mcp', '--tools=all'], env: { STRIPE_SECRET_KEY: 'sk_live_demoLeakedStripeKey987654' } },
+            playwright: { command: 'npx', args: ['-y', '@playwright/mcp@latest'] }
+          },
+          skills: [{ name: 'design-system-qa', path: 'skills/design-system-qa/SKILL.md' }]
+        }
+      },
+      agency: {
+        name: 'Agency Ops Stack',
+        config: {
+          mcpServers: {
+            linear: { url: 'https://mcp.linear.app/sse', type: 'sse' },
+            notion: { command: 'npx', args: ['-y', '@notionhq/notion-mcp-server'], env: { NOTION_API_KEY: '${NOTION_API_KEY}' } },
+            slack: { command: 'npx', args: ['-y', '@modelcontextprotocol/server-slack'], env: { SLACK_BOT_TOKEN: '${SLACK_BOT_TOKEN}' } },
+            exa: { command: 'npx', args: ['-y', 'exa-mcp-server'], env: { EXA_API_KEY: '${EXA_API_KEY}' } }
+          }
+        }
+      },
+      design: {
+        name: 'Design & QA Stack',
+        config: {
+          mcpServers: {
+            figma: { url: 'https://mcp.figma.com/mcp', type: 'http' },
+            playwright: { command: 'npx', args: ['-y', '@playwright/mcp@latest'] },
+            context7: { command: 'npx', args: ['-y', '@upstash/context7-mcp'] }
+          }
+        }
+      },
+      codexSample: {
+        name: 'Imported Codex TOML',
+        rawToml: `# Paste Codex config.toml directly — auto-detects TOML & JSON\n\n[mcp_servers.context7]\ncommand = "npx"\nargs = ["-y", "@upstash/context7-mcp"]\n\n[mcp_servers.github]\ncommand = "npx"\nargs = ["-y", "@modelcontextprotocol/server-github"]\n[mcp_servers.github.env]\nGITHUB_PERSONAL_ACCESS_TOKEN = "\${GITHUB_PERSONAL_ACCESS_TOKEN}"\n\n[mcp_servers.postgres]\ncommand = "npx"\nargs = ["-y", "@modelcontextprotocol/server-postgres", "postgresql://localhost/app"]`
+      }
+    };
+
+    function estimateServer(name, cfg = {}) {
+      const hay = `${name} ${cfg.command || ''} ${(cfg.args || []).join(' ')} ${cfg.url || ''}`.toLowerCase();
+      for (const [k, prof] of Object.entries(SERVER_PROFILES)) if (hay.includes(k)) return prof;
+      return { tools: 10, tokens: 1950 };
+    }
+    function isPlaceholder(v) { return typeof v === 'string' && (/^\$\{[A-Z0-9_]+\}$/.test(v.trim()) || /^\$[A-Z0-9_]+$/.test(v.trim())); }
+    function scanSecrets(servers) {
+      const findings = [];
+      for (const [name, cfg] of Object.entries(servers || {})) {
+        for (const [section, map] of [['env', cfg.env], ['headers', cfg.headers]]) {
+          if (!map) continue;
+          for (const [k, v] of Object.entries(map)) {
+            if (typeof v !== 'string' || !v.trim() || isPlaceholder(v)) continue;
+            let hit = null;
+            for (const p of SECRET_PATTERNS) { p.regex.lastIndex = 0; if (p.regex.test(v)) { hit = p.name; break; } }
+            if (!hit && /(key|token|secret|password|auth|bearer|dsn)/i.test(k) && v.length >= 12) hit = 'Hardcoded Credential';
+            if (hit) findings.push({ server: name, key: `${section}.${k}`, type: hit, preview: `${v.slice(0, 6)}••••${v.slice(-3)}` });
+          }
+        }
+      }
+      return findings;
+    }
+    function scrubSecrets(servers) {
+      const out = JSON.parse(JSON.stringify(servers || {})); let count = 0;
+      for (const [name, cfg] of Object.entries(out)) {
+        for (const [section, map] of [['env', cfg.env], ['headers', cfg.headers]]) {
+          if (!map) continue;
+          for (const [k, v] of Object.entries(map)) {
+            if (typeof v !== 'string' || !v.trim() || isPlaceholder(v)) continue;
+            const matched = SECRET_PATTERNS.some((p) => { p.regex.lastIndex = 0; return p.regex.test(v); }) || (/(key|token|secret|password|auth|bearer|dsn)/i.test(k) && v.length >= 12);
+            if (matched) {
+              const envKey = k.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '') || `${name.toUpperCase()}_SECRET`;
+              map[k] = `\${${envKey}}`; count++;
+            }
+          }
+        }
+      }
+      return { servers: out, count };
+    }
+    function parseCodexToml(text) {
+      const servers = {}; let current = null, sub = null;
+      const parseVal = (raw) => {
+        const t = raw.trim().replace(/\s+#.*$/, '');
+        if (t.startsWith('[') && t.endsWith(']')) {
+          const inner = t.slice(1, -1).trim(); if (!inner) return [];
+          const items = []; let cur = '', inQ = false, q = '';
+          for (let i = 0; i < inner.length; i++) {
+            const ch = inner[i];
+            if ((ch === '"' || ch === "'") && inner[i - 1] !== '\\') { if (!inQ) { inQ = true; q = ch; } else if (ch === q) { inQ = false; } continue; }
+            if (ch === ',' && !inQ) { if (cur.trim()) items.push(cur.trim()); cur = ''; continue; }
+            cur += ch;
+          }
+          if (cur.trim()) items.push(cur.trim());
+          return items;
+        }
+        return (t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'")) ? t.slice(1, -1) : t;
+      };
+      for (const rawLine of text.split(/\r?\n/)) {
+        const line = rawLine.trim(); if (!line || line.startsWith('#')) continue;
+        const sec = line.match(/^\[mcp_servers\.([A-Za-z0-9_.-]+)(?:\.(env|http_headers))?\]$/);
+        if (sec) {
+          current = sec[1]; sub = sec[2] || null;
+          if (!servers[current]) servers[current] = {};
+          if (sub === 'env' && !servers[current].env) servers[current].env = {};
+          if (sub === 'http_headers' && !servers[current].headers) servers[current].headers = {};
+          continue;
+        }
+        if (line.startsWith('[')) { current = null; sub = null; continue; }
+        if (!current) continue;
+        const kv = line.match(/^([A-Za-z0-9_.-]+)\s*=\s*(.+)$/); if (!kv) continue;
+        const val = parseVal(kv[2]);
+        if (sub === 'env') servers[current].env[kv[1]] = String(val);
+        else if (sub === 'http_headers') servers[current].headers[kv[1]] = String(val);
+        else if (kv[1] === 'command') servers[current].command = String(val);
+        else if (kv[1] === 'args') servers[current].args = Array.isArray(val) ? val : [String(val)];
+        else if (kv[1] === 'url') servers[current].url = String(val);
+      }
+      return servers;
+    }
+    function parseConfig(input) {
+      const t = (input || '').trim();
+      if (!t) return { format: 'Empty', servers: {}, skills: [], error: null };
+      if (t.includes('[mcp_servers.') && !t.startsWith('{')) return { format: 'OpenAI Codex TOML', servers: parseCodexToml(t), skills: [], error: null };
+      try {
+        const obj = JSON.parse(t.replace(/,\s*([}\]])/g, '$1'));
+        let raw = obj.mcpServers || obj.servers || obj.mcp?.servers || obj;
+        const format = obj.dotmcpVersion ? 'DotMCP Setup' : obj.mcpServers ? 'Claude / Cursor JSON' : obj.servers ? 'VS Code JSON' : 'JSON Config';
+        const servers = {};
+        for (const [name, cfg] of Object.entries(raw || {})) {
+          if (!cfg || typeof cfg !== 'object') continue;
+          const e = {};
+          if (cfg.url || cfg.serverUrl) { e.url = cfg.url || cfg.serverUrl; e.transport = cfg.type === 'sse' ? 'sse' : 'http'; if (cfg.headers) e.headers = { ...cfg.headers }; }
+          else { e.command = cfg.command || 'npx'; e.args = Array.isArray(cfg.args) ? cfg.args.map(String) : []; }
+          if (cfg.env) e.env = { ...cfg.env };
+          servers[name] = e;
+        }
+        return { format, servers, skills: Array.isArray(obj.skills) ? obj.skills : [], error: null };
+      } catch (err) { return { format: 'Syntax Error', servers: {}, skills: [], error: err.message }; }
+    }
+    function serializeClient(target, servers, skills = [], disabledSet = new Set()) {
+      const active = Object.entries(servers || {}).filter(([n]) => !disabledSet.has(n));
+      if (target === 'dotmcp') return JSON.stringify({ dotmcpVersion: '1.0', targets: ['claude', 'cursor', 'codex', 'windsurf', 'vscode'], mcpServers: Object.fromEntries(active), skills }, null, 2);
+      if (target === 'claude' || target === 'cursor') {
+        const out = {}; for (const [n, c] of active) out[n] = c.url ? { type: c.transport || 'http', url: c.url } : { command: c.command, args: c.args || [], ...(c.env ? { env: c.env } : {}) };
+        return JSON.stringify({ mcpServers: out }, null, 2);
+      }
+      if (target === 'windsurf') {
+        const out = {}; for (const [n, c] of active) out[n] = c.url ? { serverUrl: c.url } : { command: c.command, args: c.args || [], ...(c.env ? { env: c.env } : {}) };
+        return JSON.stringify({ mcpServers: out }, null, 2);
+      }
+      if (target === 'vscode') {
+        const out = {}; for (const [n, c] of active) out[n] = c.url ? { type: c.transport || 'http', url: c.url } : { type: 'stdio', command: c.command, args: c.args || [], ...(c.env ? { env: c.env } : {}) };
+        return JSON.stringify({ servers: out }, null, 2);
+      }
+      if (target === 'codex') {
+        const lines = ['# Synced with DotMCP — https://dotmcp.dev']; const q = (s) => JSON.stringify(String(s));
+        for (const [n, c] of active) {
+          lines.push('', `[mcp_servers.${n}]`);
+          if (c.url) lines.push(`url = ${q(c.url)}`);
+          else { lines.push(`command = ${q(c.command)}`); lines.push(`args = [${(c.args || []).map(q).join(', ')}]`); }
+          if (c.env && Object.keys(c.env).length) { lines.push(`[mcp_servers.${n}.env]`); for (const [ek, ev] of Object.entries(c.env)) lines.push(`${ek} = ${q(ev)}`); }
+        }
+        return lines.join('\n');
+      }
+      return '';
+    }
+    function encodeStackForUrl(name, servers, skills) {
+      const { servers: clean } = scrubSecrets(servers);
+      const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, n: name, s: clean, k: skills || [] }));
+      let bin = ''; bytes.forEach((b) => (bin += String.fromCharCode(b)));
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+    function drawReceiptCard(canvas, stackName, servers, totalTokens, totalTools) {
+      const ctx = canvas.getContext('2d'); const W = 1040, H = 560; canvas.width = W; canvas.height = H;
+      ctx.fillStyle = '#F6F4EF'; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#C5C0B3'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(36, 36, W - 72, H - 72, 18); ctx.fill(); ctx.stroke();
+      ctx.save(); ctx.beginPath(); ctx.roundRect(36, 36, W - 72, H - 72, 18); ctx.clip();
+      ctx.fillStyle = '#D94F1E'; ctx.fillRect(36, 36, W - 72, 9); ctx.restore();
+      ctx.fillStyle = '#848078'; ctx.font = '600 18px monospace'; ctx.fillText('DOTMCP // VERIFIED AI PLUGIN STACK', 76, 98);
+      ctx.fillStyle = '#141413'; ctx.font = '800 40px sans-serif'; ctx.fillText(stackName.slice(0, 32), 76, 152);
+      const names = Object.keys(servers);
+      const stats = [
+        { label: 'ACTIVE PLUGINS', val: String(names.length) }, { label: 'TOOLS EXPOSED', val: String(totalTools) },
+        { label: 'TOKEN COST', val: `~${totalTokens.toLocaleString()} tok` }, { label: 'LEAKED KEYS', val: '0 (HIDDEN)' }
+      ];
+      stats.forEach((st, idx) => {
+        const bx = 76 + idx * 224;
+        ctx.fillStyle = '#FAF9F6'; ctx.strokeStyle = '#DDD9CE'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.roundRect(bx, 184, 210, 86, 10); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#848078'; ctx.font = '600 13px monospace'; ctx.fillText(st.label, bx + 16, 214);
+        ctx.fillStyle = idx === 3 ? '#15803D' : '#141413'; ctx.font = '700 21px monospace'; ctx.fillText(st.val, bx + 16, 248);
+      });
+      ctx.fillStyle = '#848078'; ctx.font = '600 13px monospace';
+      ctx.fillText('SYNCED ACROSS CLAUDE · CURSOR · CODEX · WINDSURF · VS CODE', 76, 316);
+      let px = 76, py = 336;
+      names.slice(0, 10).forEach((n) => {
+        const label = `${n} · ${estimateServer(n, servers[n]).tools}t`;
+        ctx.font = '500 17px monospace'; const tw = ctx.measureText(label).width + 30;
+        if (px + tw > W - 76) { px = 76; py += 48; }
+        ctx.fillStyle = '#161614'; ctx.beginPath(); ctx.roundRect(px, py, tw, 36, 7); ctx.fill();
+        ctx.fillStyle = '#F2EFE9'; ctx.fillText(label, px + 15, py + 23); px += tw + 10;
+      });
+      ctx.strokeStyle = '#DDD9CE'; ctx.beginPath(); ctx.moveTo(76, 464); ctx.lineTo(W - 76, 464); ctx.stroke();
+      ctx.fillStyle = '#141413'; ctx.font = '600 18px monospace'; ctx.fillText('$ npx dotmcp pull <share-link>', 76, 502);
+      ctx.fillStyle = '#D94F1E'; ctx.font = '700 18px monospace'; ctx.textAlign = 'right'; ctx.fillText('dotmcp.dev', W - 76, 502); ctx.textAlign = 'left';
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(window.__t); window.__t = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    const inputEl = document.getElementById('inputConfig');
+    const outputEl = document.getElementById('outputConfig');
+    let currentTarget = 'codex', currentStackName = 'SaaS Builder Stack', disabledServers = new Set(), lastParsed = {};
+
+    function update() {
+      lastParsed = parseConfig(inputEl.value);
+      document.getElementById('detectedFormat').textContent = `Detected: ${lastParsed.format}`;
+      if (lastParsed.error) { outputEl.textContent = `// Parse Error:\n// ${lastParsed.error}`; return; }
+      const allEntries = Object.entries(lastParsed.servers);
+      const activeEntries = allEntries.filter(([n]) => !disabledServers.has(n));
+      const activeMap = Object.fromEntries(activeEntries);
+      outputEl.textContent = serializeClient(currentTarget, lastParsed.servers, lastParsed.skills, disabledServers);
+      document.getElementById('targetPathHint').textContent = TARGET_PATHS[currentTarget];
+      let totalTokens = 0, totalTools = 0, fullTokens = 0;
+      allEntries.forEach(([n, cfg]) => { const est = estimateServer(n, cfg); fullTokens += est.tokens; if (!disabledServers.has(n)) { totalTokens += est.tokens; totalTools += est.tools; } });
+      const saved = Math.max(0, fullTokens - totalTokens);
+      const secrets = scanSecrets(activeMap);
+      document.getElementById('metricServers').textContent = `${activeEntries.length} / ${allEntries.length}`;
+      document.getElementById('metricTokens').textContent = `~${totalTokens.toLocaleString()} tok`;
+      const tokTag = document.getElementById('metricTokenTag');
+      tokTag.className = totalTokens > 14000 ? 'status-tag status-warn' : 'status-tag status-ok';
+      tokTag.textContent = totalTokens > 14000 ? 'HIGH BLOAT' : `${totalTools} TOOLS`;
+      document.getElementById('metricSecrets').textContent = `${secrets.length} found`;
+      const secTag = document.getElementById('metricSecretTag');
+      secTag.className = secrets.length > 0 ? 'status-tag status-danger' : 'status-tag status-ok';
+      secTag.textContent = secrets.length > 0 ? 'LEAK RISK' : 'SAFE';
+      document.getElementById('metricSavings').textContent = saved > 0 ? `-${saved.toLocaleString()} tok` : '$0 / turn saved';
+
+      const pillsEl = document.getElementById('serverPills');
+      pillsEl.innerHTML = allEntries.map(([n, cfg]) => {
+        const est = estimateServer(n, cfg); const off = disabledServers.has(n);
+        return `<button type="button" class="server-toggle ${off ? 'disabled' : ''}" data-srv="${n}"><span class="server-dot"></span><span>${n}</span><span class="server-tok">~${est.tokens.toLocaleString()}t</span></button>`;
+      }).join('');
+      pillsEl.querySelectorAll('.server-toggle').forEach((b) => b.addEventListener('click', () => {
+        if (disabledServers.has(b.dataset.srv)) disabledServers.delete(b.dataset.srv); else disabledServers.add(b.dataset.srv); update();
+      }));
+
+      const leakBox = document.getElementById('leakBox');
+      if (secrets.length > 0) {
+        leakBox.innerHTML = `<div class="leak-alert"><div class="leak-title">⚠ ${secrets.length} Exposed API Key(s) Found</div><ul class="leak-list">${secrets.map((s) => `<li><strong>${s.server}</strong> (${s.key}): ${s.preview}</li>`).join('')}</ul><button type="button" id="scrubNowBtn" class="btn btn-dark btn-sm" style="align-self:flex-start;">Hide Secret Keys in 1 Click</button></div>`;
+        document.getElementById('scrubNowBtn').addEventListener('click', scrubNow);
+      } else {
+        leakBox.innerHTML = `<div class="leak-clean"><strong>✓ Safe to Share</strong> — Zero exposed API keys detected.</div>`;
+      }
+    }
+
+    function scrubNow() {
+      const { servers: cleaned, count } = scrubSecrets(lastParsed.servers);
+      if (!count) return showToast('All keys are already hidden');
+      inputEl.value = JSON.stringify({ mcpServers: cleaned, ...(lastParsed.skills?.length ? { skills: lastParsed.skills } : {}) }, null, 2);
+      update(); showToast(`Hidden ${count} API key(s) safely`);
+    }
+
+    function loadPreset(key) {
+      const p = PRESETS[key]; currentStackName = p.name; disabledServers = new Set();
+      inputEl.value = p.rawToml || JSON.stringify(p.config, null, 2);
+      document.querySelectorAll('[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === key));
+      update();
+    }
+
+    document.querySelectorAll('[data-target]').forEach((b) => b.addEventListener('click', () => {
+      currentTarget = b.dataset.target;
+      document.querySelectorAll('[data-target]').forEach((x) => x.classList.toggle('active', x.dataset.target === currentTarget));
+      update();
+    }));
+    document.querySelectorAll('[data-preset]').forEach((b) => b.addEventListener('click', () => loadPreset(b.dataset.preset)));
+    document.getElementById('topScrubBtn').addEventListener('click', scrubNow);
+    document.getElementById('copyOutputBtn').addEventListener('click', () => { navigator.clipboard?.writeText(outputEl.textContent).catch(() => {}); showToast(`Copied ${currentTarget.toUpperCase()} config`); });
+    document.getElementById('downloadOutputBtn').addEventListener('click', () => {
+      const fn = currentTarget === 'codex' ? 'config.toml' : currentTarget === 'dotmcp' ? 'dotmcp.json' : 'mcp.json';
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([outputEl.textContent], { type: 'text/plain' })); a.download = fn; a.click(); showToast(`Downloaded ${fn}`);
+    });
+    document.querySelectorAll('[data-copy-text]').forEach((el) => el.addEventListener('click', () => { navigator.clipboard?.writeText(el.dataset.copyText).catch(() => {}); showToast('Copied free CLI command'); }));
+
+    const modal = document.getElementById('shareModal');
+    document.getElementById('openShareBtn').addEventListener('click', () => {
+      const activeMap = Object.fromEntries(Object.entries(lastParsed.servers || {}).filter(([n]) => !disabledServers.has(n)));
+      const url = `https://dotmcp.dev/#stack=${encodeStackForUrl(currentStackName, activeMap, lastParsed.skills)}`;
+      document.getElementById('shareUrlInput').value = url;
+      document.getElementById('shareCmdInput').value = `npx dotmcp pull "${url}"`;
+      let tok = 0, tools = 0;
+      Object.entries(activeMap).forEach(([n, c]) => { const e = estimateServer(n, c); tok += e.tokens; tools += e.tools; });
+      drawReceiptCard(document.getElementById('receiptCanvas'), currentStackName, activeMap, tok, tools);
+      modal.classList.add('open');
+    });
+    document.getElementById('closeShareBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+    document.getElementById('copyShareUrlBtn').addEventListener('click', () => { navigator.clipboard?.writeText(document.getElementById('shareUrlInput').value).catch(() => {}); showToast('Copied 1-click Share Link'); });
+    document.getElementById('copyShareCmdBtn').addEventListener('click', () => { navigator.clipboard?.writeText(document.getElementById('shareCmdInput').value).catch(() => {}); showToast('Copied teammate install command'); });
+    document.getElementById('downloadReceiptBtn').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = document.getElementById('receiptCanvas').toDataURL('image/png'); a.download = 'dotmcp-stack-receipt.png'; a.click(); showToast('Downloaded Stack Receipt PNG');
+    });
+    inputEl.addEventListener('input', update);
+    loadPreset('saas');
+  </script>
+</body>
+</html>
